@@ -154,10 +154,9 @@ def process_sensor_value(stack, error, value, value_type):
         stack = []
         error = 0
 
-    # init stack
+    # init stack; keep repeated readings so steady values complete bootstrap
     if len(stack) <= dht22_error_count_stack_flush:
-        if value not in stack:
-            stack.append(value)
+        stack.append(value)
         # use jitter for bootstrap temperature stack
         if value_type == 'temperature':
             low, high = get_temperature_jitter(value)
@@ -170,7 +169,7 @@ def process_sensor_value(stack, error, value, value_type):
     mean = statistics.mean(stack)
 
     # compute if outlier or not
-    if mean - std * dht22_std_deviation < value < mean + std * dht22_std_deviation:
+    if mean - std * dht22_std_deviation <= value <= mean + std * dht22_std_deviation:
         outlier = False
         if value not in stack:
             stack.append(value)
@@ -230,10 +229,11 @@ log2stdout('  topic = ' + mqtt_topic, 'info')
 log2stdout('  updateDelay = ' + str(mqtt_updateDelay), 'info')
 log2stdout('  updateOnEveryChange = ' + str(mqtt_updateOnEveryChange), 'info')
 
+# Use Blinka's libgpiod-backed PulseIn capture instead of Python bit-banging.
 if dht22mqtt_device_type == 'dht22' or dht22mqtt_device_type == 'am2302':
-    dhtDevice = adafruit_dht.DHT22(gpiomapping[dht22mqtt_pin], use_pulseio=False)
+    dhtDevice = adafruit_dht.DHT22(gpiomapping[dht22mqtt_pin], use_pulseio=True)
 elif dht22mqtt_device_type == 'dht11':
-    dhtDevice = adafruit_dht.DHT11(gpiomapping[dht22mqtt_pin], use_pulseio=False)
+    dhtDevice = adafruit_dht.DHT11(gpiomapping[dht22mqtt_pin], use_pulseio=True)
 else:
     log2stdout('Unsupported device ' + dht22mqtt_device_type + '...', 'error')
     log2stdout('Devices supported by this container are DHT11/DHT22/AM2302', 'error')
