@@ -230,10 +230,11 @@ log2stdout('  topic = ' + mqtt_topic, 'info')
 log2stdout('  updateDelay = ' + str(mqtt_updateDelay), 'info')
 log2stdout('  updateOnEveryChange = ' + str(mqtt_updateOnEveryChange), 'info')
 
+# Use Blinka's libgpiod-backed PulseIn capture instead of Python bit-banging.
 if dht22mqtt_device_type == 'dht22' or dht22mqtt_device_type == 'am2302':
-    dhtDevice = adafruit_dht.DHT22(gpiomapping[dht22mqtt_pin], use_pulseio=False)
+    dhtDevice = adafruit_dht.DHT22(gpiomapping[dht22mqtt_pin], use_pulseio=True)
 elif dht22mqtt_device_type == 'dht11':
-    dhtDevice = adafruit_dht.DHT11(gpiomapping[dht22mqtt_pin], use_pulseio=False)
+    dhtDevice = adafruit_dht.DHT11(gpiomapping[dht22mqtt_pin], use_pulseio=True)
 else:
     log2stdout('Unsupported device ' + dht22mqtt_device_type + '...', 'error')
     log2stdout('Devices supported by this container are DHT11/DHT22/AM2302', 'error')
