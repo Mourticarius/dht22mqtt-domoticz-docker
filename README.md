@@ -11,20 +11,32 @@ The main differences are that it only sends essential data (temperature + humidi
 ## How to run it
 
 The following docker run command or docker-compose service will get you up and running with the minimal configuration.
-`docker run --device=/dev/gpiomem:/dev/gpiomem -e idx=418 -e broker=192.168.X.X -e pin=4 mourticarius/dht22mqtt-domoticz`
 
+```bash
+docker run \
+  --device=/dev/gpiochip0:/dev/gpiochip0 \
+  --device=/dev/gpiochip1:/dev/gpiochip1 \
+  --device=/dev/gpiochip2:/dev/gpiochip2 \
+  -e idx=418 \
+  -e broker=192.168.X.X \
+  -e pin=4 \
+  mourticarius/dht22mqtt-domoticz
 ```
-version: "3.8"
+
+```yml
+version: '3.8'
 services:
-  dht22mqtt:
-    image: mourticarius/dht22mqtt-domoticz
-    container_name: dht22mqtt
-    devices:
-      - /dev/gpiomem:/dev/gpiomem
-    environment:
-      - idx=418
-      - broker=192.168.X.X
-      - pin=4
+    dht22mqtt:
+        image: mourticarius/dht22mqtt-domoticz
+        container_name: dht22mqtt
+        devices:
+            - /dev/gpiochip0:/dev/gpiochip0
+            - /dev/gpiochip1:/dev/gpiochip1
+            - /dev/gpiochip2:/dev/gpiochip2
+        environment:
+            - idx=418
+            - broker=192.168.X.X
+            - pin=4
 ```
 
 ## Parameters
