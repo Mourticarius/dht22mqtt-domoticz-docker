@@ -154,10 +154,9 @@ def process_sensor_value(stack, error, value, value_type):
         stack = []
         error = 0
 
-    # init stack
+    # init stack; keep repeated readings so steady values complete bootstrap
     if len(stack) <= dht22_error_count_stack_flush:
-        if value not in stack:
-            stack.append(value)
+        stack.append(value)
         # use jitter for bootstrap temperature stack
         if value_type == 'temperature':
             low, high = get_temperature_jitter(value)
@@ -170,7 +169,7 @@ def process_sensor_value(stack, error, value, value_type):
     mean = statistics.mean(stack)
 
     # compute if outlier or not
-    if mean - std * dht22_std_deviation < value < mean + std * dht22_std_deviation:
+    if mean - std * dht22_std_deviation <= value <= mean + std * dht22_std_deviation:
         outlier = False
         if value not in stack:
             stack.append(value)
