@@ -1,4 +1,4 @@
-FROM python:3.9.5-alpine3.12
+FROM python:3.13-alpine
 
 COPY requirements.txt dht22mqtt.py gpiomapping.py ./
 
